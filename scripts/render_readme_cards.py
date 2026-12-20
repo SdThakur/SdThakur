@@ -138,6 +138,30 @@ def text_lines(x, y, lines, lh, attrs):
     )
 
 
+
+def chip_w(label, size=11):
+    return len(label) * size * 0.6 + 18
+
+
+def chip(x, y, label, fg, bg, stroke=None, size=11, h=22):
+    w = chip_w(label, size)
+    st = f' stroke="{stroke}" stroke-width="1"' if stroke else ""
+    return (f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h / 2}" fill="{bg}"{st}/>'
+            f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + size * 0.36:.1f}" text-anchor="middle" '
+            f'font-family="{MONO}" font-size="{size}" fill="{fg}">{escape(label)}</text>'), w
+
+
+def hero_chips():
+    out, x = [], 48
+    for label, color, on in (("BACKEND", TECH, "#ffffff"), ("SYSTEMS", STUDIO, "#ffffff"), ("APPLIED AI", LEARN, INK)):
+        c, w = chip(x, 362, label, on, color)
+        out.append(c)
+        x += w + 8
+    out.append(f'<text x="48" y="404" font-family="{MONO}" font-size="13" fill="{INK}">'
+               f'Seeking backend &amp; systems roles · US citizen</text>')
+    return "".join(out)
+
+
 # ---- 1 · hero -----------------------------------------------------------------
 def hero():
     h = 420
@@ -165,17 +189,14 @@ def hero():
 <rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
 <g class="f" {d(0)}>
   <rect class="live" x="48" y="49" width="8" height="8" rx="2" fill="{TECH}"/>
-  <text x="66" y="57" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">CS SENIOR AT UMBC · OPEN TO ROLES</text>
+  <text x="66" y="57" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">CS SENIOR AT UMBC · NEW GRAD DEC 2026 · OPEN TO ROLES</text>
 </g>
-<text class="r" {d(0.15)} x="44" y="190" font-family="{SERIF}" font-size="116" letter-spacing="-2.5" fill="{INK}">Satya</text>
-<text class="r" {d(0.3)} x="44" y="290" font-family="{SERIF}" font-style="italic" font-size="116" letter-spacing="-2.5" fill="url(#shine)">Thakur</text>
+<text class="r" {d(0.15)} x="44" y="180" font-family="{SERIF}" font-size="116" letter-spacing="-2.5" fill="{INK}">Satya</text>
+<text class="r" {d(0.3)} x="44" y="278" font-family="{SERIF}" font-style="italic" font-size="116" letter-spacing="-2.5" fill="url(#shine)">Thakur</text>
 <g class="r" {d(0.55)}>
-  {text_lines(48, 338, ["I build backend services and systems-level software,", "from FastAPI & PostgreSQL to Linux kernel modules."], 27, f'font-family="{SANS}" font-size="18" fill="{INK_SOFT}"')}
+  {text_lines(48, 322, ["I build backend services and systems-level software,", "from FastAPI & PostGIS APIs to Linux kernel modules."], 27, f'font-family="{SANS}" font-size="18" fill="{INK_SOFT}"')}
 </g>
-<g class="f" {d(0.8)}>
-  <text x="48" y="396" font-family="{MONO}" font-size="13" fill="{INK}">linkedin.com/in/satya-thakur</text>
-  <text class="nu" x="270" y="396" font-family="{MONO}" font-size="13" fill="{TECH}">&#8599;</text>
-</g>
+<g class="f" {d(0.8)}>{hero_chips()}</g>
 <g transform="translate(520 46) scale({s}) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
   {''.join(portrait)}
 </g>
@@ -303,38 +324,132 @@ def activity(data):
                               f'{tot:,} contributions in the last year, {cs}-day streak'))
 
 
-# ---- 4 · repo cards -----------------------------------------------------------
-REPO_W, REPO_H = 880 / 3 - 8, 176
-REPOS = [
-    ("PunchList", "Tablet-first defect tracker: 5-stage lifecycle, 6-role RBAC, Socket.IO hub, and dual-engine persistence.", "TypeScript · FastAPI", TECH),
-    ("CivicFix", "311 civic dispatch platform with AI photo triage, Celery background worker, and PostGIS spatial matching.", "Next.js · Python", STUDIO),
-    ("Task-Scheduler", "Dual-layer scheduler spanning Linux user space & kernel module with cycle-detection deadlock prevention.", "C · Linux Kernel", LEARN),
+# ---- 4 · project cards -------------------------------------------------------
+REPO_W, REPO_H = 880 / 3 - 8, 232
+GITHUB = "https://github.com/SdThakur/"
+
+# (card file key, display name, repo slug, description, proof point, stack chips, accent, live?)
+PROJECT_GROUPS = [
+    ("backend", "Backend", "& applied AI", [
+        ("CivicFix", "CivicFix", "CivicFix",
+         "311 dispatch platform: 202-async report intake, Celery triage worker, Gemini Vision classification.",
+         "100 m PostGIS dedup", ["FastAPI", "PostGIS", "Next.js"], TECH, True),
+        ("PunchList", "PunchList Pro", "CMSC-447-Project",
+         "Construction punch-list app: pins on floor plans, role-scoped API, offline queue, full audit log.",
+         "primary dev · team of 3", ["FastAPI", "Postgres", "React"], TECH, True),
+        ("RAG-Pipeline", "RAG-Pipeline", "RAG-Pipeline",
+         "Document Q&A service: hybrid dense + BM25 retrieval fused with RRF, cited Gemini answers.",
+         "44 pytest tests", ["FastAPI", "SQLite", "BM25"], TECH, False),
+    ]),
+    ("systems", "Systems", "in C", [
+        ("Task-Scheduler", "TaskScheduler", "TaskScheduler",
+         "Priority scheduler built twice: POSIX user space and a Linux kernel module, with deadlock detection.",
+         "aging stops starvation", ["C", "kthreads", "pthreads"], STUDIO, False),
+        ("MEMEFS", "MEMEFS", "Multimedia-Embedded-Memory-Encapsulation-File-System",
+         "FAT-style filesystem mounted with FUSE 3: redundant superblock and FAT, big-endian on-disk format.",
+         "128 KB image · 256 blocks", ["C", "FUSE 3"], STUDIO, False),
+        ("Connect-Four", "Connect-Four LKM", "Connect-Four-Kernel-Module",
+         "Linux character device /dev/fourinarow with a kernel-side AI opponent and mutex-guarded state.",
+         "kernel 6.4+ ready", ["C", "Linux kernel"], STUDIO, False),
+    ]),
+    ("more", "Data", "& more", [
+        ("Study-Tracker", "Study-Tracker", "Study-Tracker",
+         "Authenticated REST API: Argon2 passwords, JWT bearer auth, per-user data isolation, streak stats.",
+         "22 tests · Docker image", ["FastAPI", "SQLModel"], LEARN, False),
+        ("Parking", "Parking DB", "ParkingManagementSystem",
+         "Campus parking database: sensor-driven triggers, enforcement stored procedures, tuned indexes.",
+         "concurrency demos", ["PostgreSQL 16", "Docker"], LEARN, False),
+        ("KidneyAI", "KidneyAI", "KidneyDiseaseClassification",
+         "CT-scan classifier on VGG16 transfer learning, DVC pipeline, MLflow tracking, Grad-CAM in Flask.",
+         "96.8% val accuracy", ["TensorFlow", "DVC"], LEARN, False),
+    ]),
+]
+
+LIVE_GREEN = "#16a34a"
+
+
+def repo_card(i, key, name, desc, proof, stack, color, live, base):
+    delay = base + i * 0.12
+    lines = wrap(desc, 33)
+    if len(lines) > 4:
+        raise SystemExit(f"{name}: description wraps to {len(lines)} lines, keep it to 4")
+    badge = ""
+    if live:
+        badge = (f'<rect x="{REPO_W - 74}" y="22" width="52" height="22" rx="11" fill="#ffffff" stroke="{RULE}"/>'
+                 f'<circle class="live" cx="{REPO_W - 61}" cy="33" r="3.5" fill="{LIVE_GREEN}"/>'
+                 f'<text x="{REPO_W - 52}" y="37" font-family="{MONO}" font-size="11" fill="{INK}">LIVE</text>')
+    else:
+        badge = (f'<text class="nu" x="{REPO_W - 36}" y="39" font-family="{MONO}" font-size="15" '
+                 f'fill="{MUTED}">&#8599;</text>')
+    chips, x = [], 24
+    for label in stack:
+        c, w = chip(x, REPO_H - 46, label, INK, "#ffffff", stroke=RULE)
+        chips.append(c)
+        x += w + 6
+    body = f"""
+<defs><clipPath id="rc"><rect width="{REPO_W}" height="{REPO_H}" rx="14"/></clipPath></defs>
+<g clip-path="url(#rc)"><rect width="{REPO_W}" height="{REPO_H}" fill="{PAPER}"/>
+<rect width="{REPO_W}" height="4" fill="{color}"/></g>
+<g class="r" {d(delay)}>
+  <rect x="24" y="28" width="9" height="9" rx="2" fill="{color}"/>
+  <text x="42" y="38" font-family="{SANS}" font-weight="600" font-size="18" fill="{INK}">{escape(name)}</text>
+  {badge}
+  {text_lines(24, 72, lines, 21, f'font-family="{SANS}" font-size="14" fill="{INK_SOFT}"')}
+  <text x="24" y="{REPO_H - 62}" font-family="{MONO}" font-size="12" fill="{TECH if color != LEARN else STUDIO}">&#8594; {escape(proof)}</text>
+  {''.join(chips)}
+</g>
+"""
+    label = f"{name}: {desc} {proof}. Built with {', '.join(stack)}." + (" Live demo available." if live else "")
+    write(f"repo-{key}.svg", svg(REPO_W, REPO_H, body, ["sans", "sans-b", "mono"], label,
+                                 left=4 * i, right=8 - 4 * i))
+
+
+def section_title(slug, text, italic, theme, delay=0.3):
+    fg = "#e6edf3" if theme == "dark" else INK
+    body = (
+        f'<text class="r" {d(delay)} x="2" y="46" font-family="{SERIF}" font-size="34" fill="{fg}">{escape(text)} '
+        f'<tspan font-style="italic">{escape(italic)}</tspan></text>'
+    )
+    write(f"title-{slug}-{theme}.svg", svg(W, 64, body, ["serif", "serif-i"], f"{text} {italic}", bottom=0))
+
+
+# ---- 4b · toolbox -------------------------------------------------------------
+TOOLBOX = [
+    ("LANGUAGES", TECH, ["Python", "C", "TypeScript", "JavaScript", "SQL", "Bash"]),
+    ("BACKEND & DATA", STUDIO, ["FastAPI", "PostgreSQL", "PostGIS", "SQLAlchemy", "Celery", "Supabase", "REST", "JWT"]),
+    ("SYSTEMS", INK, ["Linux kernel modules", "FUSE 3", "pthreads", "kthreads", "POSIX", "Make"]),
+    ("AI & ML", "#b8860b", ["RAG", "Gemini API", "BM25", "TensorFlow", "MLflow", "DVC"]),
+    ("SHIPPING", MUTED, ["Docker", "GitHub Actions", "Vercel", "pytest", "Git"]),
 ]
 
 
-def repo_card(i, name, desc, lang, color, stars=0):
-    delay = 4.6 + i * 0.12
-    meta = f"{lang}  ·  ★ {stars}" if stars else f"{lang}  ·  featured"
+def toolbox():
+    row_h, top = 40, 104
+    h = top + len(TOOLBOX) * row_h + 20
+    rows = []
+    for i, (label, color, items) in enumerate(TOOLBOX):
+        y = top + i * row_h
+        dl = 0.4 + i * 0.1
+        parts = [f'<rect x="42" y="{y + 7}" width="8" height="8" rx="2" fill="{color}"/>'
+                 f'<text x="60" y="{y + 15}" font-family="{MONO}" font-size="11" letter-spacing="1" fill="{MUTED}">{escape(label)}</text>']
+        x = 210
+        for item in items:
+            c, w = chip(x, y, item, INK, "#ffffff", stroke=RULE, size=12, h=24)
+            parts.append(c)
+            x += w + 8
+        if x > W - 30:
+            raise SystemExit(f"toolbox row {label} overflows ({x:.0f}px)")
+        rows.append(f'<g class="sl" {d(dl)}>{"".join(parts)}</g>')
+        if i < len(TOOLBOX) - 1:
+            rows.append(f'<rect class="f" {d(dl)} x="42" y="{y + row_h - 8}" width="{W - 84}" height="1" fill="{RULE}"/>')
     body = f"""
-<rect width="{REPO_W}" height="{REPO_H}" rx="14" fill="{PAPER}"/>
-<g class="r" {d(delay)}>
-  <rect x="24" y="30" width="8" height="8" rx="2" fill="{color}"/>
-  <text x="40" y="39" font-family="{SANS}" font-weight="600" font-size="18" fill="{INK}">{escape(name)}</text>
-  {text_lines(24, 72, wrap(desc, 34), 21, f'font-family="{SANS}" font-size="14" fill="{INK_SOFT}"')}
-  <text x="24" y="{REPO_H - 24}" font-family="{MONO}" font-size="12" fill="{MUTED}">{escape(meta)}</text>
-</g>
+<rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
+<text class="r" {d(0.2)} x="42" y="62" font-family="{SERIF}" font-size="34" fill="{INK}">The <tspan font-style="italic">toolbox</tspan></text>
+<text class="f" {d(0.2)} x="{W - 42}" y="60" text-anchor="end" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">USED IN SHIPPED PROJECTS</text>
+{''.join(rows)}
 """
-    write(f"repo-{name}.svg", svg(REPO_W, REPO_H, body, ["sans", "sans-b", "mono"], f"{name}: {desc}",
-                                  left=4 * i, right=8 - 4 * i))
-
-
-def section_title(text, italic, theme):
-    fg = "#e6edf3" if theme == "dark" else INK
-    body = (
-        f'<text class="r" {d(4.4)} x="2" y="46" font-family="{SERIF}" font-size="34" fill="{fg}">{escape(text)} '
-        f'<tspan font-style="italic">{escape(italic)}</tspan></text>'
-    )
-    write(f"title-coding-{theme}.svg", svg(W, 64, body, ["serif", "serif-i"], f"{text} {italic}", bottom=0))
+    alt = "Toolbox. " + " ".join(f"{l.title()}: {', '.join(it)}." for l, _, it in TOOLBOX)
+    write("toolbox.svg", svg(W, h, body, ["serif", "serif-i", "mono"], alt))
 
 
 # ---- 5 · blue contribution graph -----------------------------------------------
@@ -402,15 +517,17 @@ if __name__ == "__main__":
         data = {"days": [], "total_contributions": 0, "current_streak": {"length": 0}, "longest_streak": {"length": 0}}
 
     hero()
-    tile("systems", "SYSTEMS", TECH, "#ffffff", "3", "core systems",
-         "Dual-layer kernel scheduler, FUSE filesystem, and UNIX shell in C.", 3.1, 0)
-    tile("backend", "BACKEND", STUDIO, "#ffffff", "5+", "services",
-         "FastAPI, PostgreSQL, Socket.IO hub, Docker, and PostGIS pipeline.", 3.35, 1)
+    tile("systems", "SYSTEMS", TECH, "#ffffff", "3", "C projects",
+         "Kernel-module scheduler, FUSE filesystem, and a Linux character device.", 3.1, 0)
+    tile("backend", "BACKEND", STUDIO, "#ffffff", "5", "services",
+         "FastAPI, PostgreSQL & PostGIS, Celery, Socket.IO, Docker. Two live on Vercel.", 3.35, 1)
     tile("roles", "NEW-GRAD", LEARN, INK, "2026", "December",
          "CS senior at UMBC · US Citizen · Seeking backend & systems roles.", 3.6, 2)
     activity(data)
-    for i, (name, desc, lang, color) in enumerate(REPOS):
-        repo_card(i, name, desc, lang, color)
-    section_title("What I'm", "coding", "dark")
-    section_title("What I'm", "coding", "light")
+    toolbox()
+    for slug, text, italic, projects in PROJECT_GROUPS:
+        for theme in ("dark", "light"):
+            section_title(slug, text, italic, theme)
+        for i, (key, name, _repo, desc, proof, stack, color, live) in enumerate(projects):
+            repo_card(i, key, name, desc, proof, stack, color, live, base=0.5)
     heatmap(data)
