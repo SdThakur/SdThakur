@@ -171,12 +171,12 @@ def chip(x, y, label, fg, bg, stroke=None, size=11, h=22):
 
 def hero_chips():
     out, x = [], 48
-    for label, color, on in (("BACKEND", TECH, "#ffffff"), ("SYSTEMS", STUDIO, "#ffffff"), ("APPLIED AI", LEARN, INK)):
+    for label, color, on in (("AI ENGINEERING", TECH, "#ffffff"), ("BACKEND", STUDIO, "#ffffff"), ("SYSTEMS", LEARN, INK)):
         c, w = chip(x, 362, label, on, color)
         out.append(c)
         x += w + 8
     out.append(f'<text x="48" y="404" font-family="{MONO}" font-size="13" fill="{INK}">'
-               f'Seeking backend &amp; systems roles · US citizen</text>')
+               f'Seeking AI, backend &amp; systems roles · US citizen</text>')
     return "".join(out)
 
 
@@ -211,12 +211,12 @@ def hero():
 <text class="r" {d(0.15)} x="44" y="180" font-family="{SERIF}" font-size="116" letter-spacing="-2.5" fill="{INK}">Satya</text>
 <text class="r" {d(0.3)} x="44" y="278" font-family="{SERIF}" font-style="italic" font-size="116" letter-spacing="-2.5" fill="url(#shine)">Thakur</text>
 <g class="r" {d(0.55)}>
-  {text_lines(48, 322, ["I build backend services and systems-level software,", "from FastAPI & PostGIS APIs to Linux kernel modules."], 27, f'font-family="{SANS}" font-size="18" fill="{INK_SOFT}"')}
+  {text_lines(48, 322, ["I build AI services, backends and systems software,", "from LLM gateways and RAG to Linux kernel modules."], 27, f'font-family="{SANS}" font-size="18" fill="{INK_SOFT}"')}
 </g>
 <g class="f" {d(0.8)}>{hero_chips()}</g>
-<g class="f" {d(0.2)} transform="translate(520 46) scale({s}) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<g class="f" {d(0.2)}><g transform="translate(520 46) scale({s}) translate(-20 -37)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
   {''.join(portrait)}
-</g>
+</g></g>
 """
     write("hero.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"],
                           "Satya Thakur. CS Senior at UMBC. I build backend services and systems-level software."))
@@ -346,38 +346,38 @@ GITHUB = "https://github.com/SdThakur/"
 
 # (card file key, display name, repo slug, description, proof point, stack chips, accent, live?)
 PROJECT_GROUPS = [
-    ("backend", "Backend", "& applied AI", [
+    ("ai", "AI", "engineering", [
+        ("LLM-Gateway", "LLM Gateway", "Service",
+         "FastAPI gateway in front of an LLM: SSE streaming, rate limits, response cache, fallback model.",
+         "p95 first token 127-162 ms", ["FastAPI", "asyncio", "SSE"], TECH, False),
+        ("Hybrid-RAG", "Hybrid RAG", "RAG",
+         "BM25 written from scratch, fused with dense embeddings via RRF, cited answers, benchmarked.",
+         "SciFact hit@10: 0.979", ["Python", "BGE", "Claude API"], TECH, False),
+        ("KidneyAI", "KidneyAI", "KidneyDiseaseClassification",
+         "CT-scan classifier on VGG16 transfer learning, DVC pipeline, MLflow tracking, Grad-CAM in Flask.",
+         "96.8% val accuracy", ["TensorFlow", "DVC", "MLflow"], TECH, False),
+    ]),
+    ("backend", "Backend", "services", [
         ("CivicFix", "CivicFix", "CivicFix",
          "311 dispatch platform: 202-async report intake, Celery triage worker, Gemini Vision classification.",
-         "100 m PostGIS dedup", ["FastAPI", "PostGIS", "Next.js"], TECH, True),
+         "100 m PostGIS dedup", ["FastAPI", "PostGIS", "Next.js"], STUDIO, True),
         ("PunchList", "PunchList Pro", "CMSC-447-Project",
          "Construction punch-list app: pins on floor plans, role-scoped API, offline queue, full audit log.",
-         "primary dev · team of 3", ["FastAPI", "Postgres", "React"], TECH, True),
+         "primary dev · team of 3", ["FastAPI", "Postgres", "React"], STUDIO, True),
         ("RAG-Pipeline", "RAG-Pipeline", "RAG-Pipeline",
-         "Document Q&A service: hybrid dense + BM25 retrieval fused with RRF, cited Gemini answers.",
-         "44 pytest tests", ["FastAPI", "SQLite", "BM25"], TECH, False),
+         "Document Q&A API: async ingestion with status polling, hybrid search, cited Gemini answers.",
+         "44 pytest tests", ["FastAPI", "SQLite", "Streamlit"], STUDIO, False),
     ]),
     ("systems", "Systems", "in C", [
         ("Task-Scheduler", "TaskScheduler", "TaskScheduler",
          "Priority scheduler built twice: POSIX user space and a Linux kernel module, with deadlock detection.",
-         "aging stops starvation", ["C", "kthreads", "pthreads"], STUDIO, False),
+         "aging stops starvation", ["C", "kthreads", "pthreads"], LEARN, False),
         ("MEMEFS", "MEMEFS", "Multimedia-Embedded-Memory-Encapsulation-File-System",
          "FAT-style filesystem mounted with FUSE 3: redundant superblock and FAT, big-endian on-disk format.",
-         "128 KB image · 256 blocks", ["C", "FUSE 3"], STUDIO, False),
+         "128 KB image · 256 blocks", ["C", "FUSE 3"], LEARN, False),
         ("Connect-Four", "Connect-Four LKM", "Connect-Four-Kernel-Module",
          "Linux character device /dev/fourinarow with a kernel-side AI opponent and mutex-guarded state.",
-         "kernel 6.4+ ready", ["C", "Linux kernel"], STUDIO, False),
-    ]),
-    ("more", "Data", "& more", [
-        ("Study-Tracker", "Study-Tracker", "Study-Tracker",
-         "Authenticated REST API: Argon2 passwords, JWT bearer auth, per-user data isolation, streak stats.",
-         "22 tests · Docker image", ["FastAPI", "SQLModel"], LEARN, False),
-        ("Parking", "Parking DB", "ParkingManagementSystem",
-         "Campus parking database: sensor-driven triggers, enforcement stored procedures, tuned indexes.",
-         "concurrency demos", ["PostgreSQL 16", "Docker"], LEARN, False),
-        ("KidneyAI", "KidneyAI", "KidneyDiseaseClassification",
-         "CT-scan classifier on VGG16 transfer learning, DVC pipeline, MLflow tracking, Grad-CAM in Flask.",
-         "96.8% val accuracy", ["TensorFlow", "DVC"], LEARN, False),
+         "kernel 6.4+ ready", ["C", "Linux kernel"], LEARN, False),
     ]),
 ]
 
@@ -411,7 +411,7 @@ def repo_card(i, key, name, desc, proof, stack, color, live, base):
   <text x="42" y="38" font-family="{SANS}" font-weight="600" font-size="18" fill="{INK}">{escape(name)}</text>
   {badge}
   {text_lines(24, 72, lines, 21, f'font-family="{SANS}" font-size="14" fill="{INK_SOFT}"')}
-  <text x="24" y="{REPO_H - 62}" font-family="{MONO}" font-size="12" fill="{TECH if color != LEARN else STUDIO}">&#8594; {escape(proof)}</text>
+  <text x="24" y="{REPO_H - 62}" font-family="{MONO}" font-size="12" fill="{color if color != LEARN else "#9a6b00"}">&#8594; {escape(proof)}</text>
   {''.join(chips)}
 </g>
 """
@@ -431,10 +431,10 @@ def section_title(slug, text, italic, theme, delay=0):
 
 # ---- 4b · toolbox -------------------------------------------------------------
 TOOLBOX = [
-    ("LANGUAGES", TECH, ["Python", "C", "TypeScript", "JavaScript", "SQL", "Bash"]),
+    ("LANGUAGES", INK, ["Python", "C", "TypeScript", "JavaScript", "SQL", "Bash"]),
+    ("AI & LLMS", TECH, ["Claude API", "Gemini API", "RAG", "BM25 + RRF", "embeddings", "TensorFlow", "MLflow"]),
     ("BACKEND & DATA", STUDIO, ["FastAPI", "PostgreSQL", "PostGIS", "SQLAlchemy", "Celery", "Supabase", "REST", "JWT"]),
-    ("SYSTEMS", INK, ["Linux kernel modules", "FUSE 3", "pthreads", "kthreads", "POSIX", "Make"]),
-    ("AI & ML", "#b8860b", ["RAG", "Gemini API", "BM25", "TensorFlow", "MLflow", "DVC"]),
+    ("SYSTEMS", "#d9a400", ["Linux kernel modules", "FUSE 3", "pthreads", "kthreads", "POSIX", "Make"]),
     ("SHIPPING", MUTED, ["Docker", "GitHub Actions", "Vercel", "pytest", "Git"]),
 ]
 
@@ -533,12 +533,12 @@ if __name__ == "__main__":
         data = {"days": [], "total_contributions": 0, "current_streak": {"length": 0}, "longest_streak": {"length": 0}}
 
     hero()
-    tile("systems", "SYSTEMS", TECH, "#ffffff", "3", "C projects",
-         "Kernel-module scheduler, FUSE filesystem, and a Linux character device.", 0.1, 0)
+    tile("ai", "AI ENGINEERING", TECH, "#ffffff", "3", "AI projects",
+         "LLM gateway, hybrid RAG with a benchmark, and a CT-scan classifier.", 0.1, 0)
     tile("backend", "BACKEND", STUDIO, "#ffffff", "5", "services",
          "FastAPI, PostgreSQL & PostGIS, Celery, Socket.IO, Docker. Two live on Vercel.", 0.2, 1)
-    tile("roles", "NEW-GRAD", LEARN, INK, "2026", "December",
-         "CS senior at UMBC · US Citizen · Seeking backend & systems roles.", 0.3, 2)
+    tile("systems", "SYSTEMS", LEARN, INK, "3", "C projects",
+         "Kernel-module scheduler, FUSE filesystem, and a Linux character device.", 0.3, 2)
     activity(data)
     toolbox()
     for slug, text, italic, projects in PROJECT_GROUPS:
