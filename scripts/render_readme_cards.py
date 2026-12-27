@@ -429,6 +429,70 @@ def section_title(slug, text, italic, theme, delay=0):
     write(f"title-{slug}-{theme}.svg", svg(W, 64, body, ["serif", "serif-i"], f"{text} {italic}", bottom=0))
 
 
+# ---- 4c · now building ---------------------------------------------------------
+NOW = {
+    "name": "SoundRoute",
+    "tagline": "Home isn't 23 minutes away. It's eight songs away.",
+    "blurb": ["A web app that slices your Mapbox route into songs and paints",
+              "each one onto the road. Skip a track and the road ahead recolors."],
+    "proof": "20 test files · CI green · live preview",
+    "stack": ["React 19", "TypeScript", "Mapbox GL", "Supabase", "Cloudflare Workers"],
+    "url": "soundroute.tsatya487.workers.dev",
+}
+SONG_COLORS = [TECH, STUDIO, LEARN, "#16a34a", "#8b5cf6", "#0ea5e9", "#f97316", "#ec4899"]
+SONG_LENGTHS = [14, 11, 13, 10, 15, 12, 9, 16]  # share of the route each song covers
+
+
+def now_building():
+    h = 268
+    road = "M 572 222 C 650 222, 628 150, 700 150 S 800 168, 806 116 S 742 58, 822 40"
+    segs, start = [], 0
+    for i, (ln, col) in enumerate(zip(SONG_LENGTHS, SONG_COLORS)):
+        segs.append(
+            f'<path class="f" style="animation-delay:{0.5 + i * 0.12:.2f}s" d="{road}" pathLength="100" fill="none" '
+            f'stroke="{col}" stroke-width="10" stroke-dasharray="{ln - 0.6} {100 - ln + 0.6}" '
+            f'stroke-dashoffset="{-start}"/>'
+        )
+        start += ln
+    chips, x = [], 42
+    for label in NOW["stack"]:
+        c, w = chip(x, 200, label, INK, "#ffffff", stroke=RULE)
+        chips.append(c)
+        x += w + 6
+    body = f"""
+<rect width="{W}" height="{h}" rx="14" fill="{PAPER}"/>
+<g class="f" {d(0)}>
+  <circle cx="47" cy="44" r="4" fill="{LIVE_GREEN}"/>
+  <text x="58" y="48" font-family="{MONO}" font-size="12" letter-spacing="1" fill="{MUTED}">NOW BUILDING · PREVIEW</text>
+</g>
+<g class="r" {d(0.1)}>
+  <text x="40" y="102" font-family="{SERIF}" font-size="52" fill="{INK}">{NOW["name"]}</text>
+  <text x="42" y="132" font-family="{SERIF}" font-style="italic" font-size="21" fill="{INK_SOFT}">{escape(NOW["tagline"])}</text>
+</g>
+<g class="r" {d(0.25)}>
+  {text_lines(42, 162, NOW["blurb"], 19, f'font-family="{SANS}" font-size="14" fill="{INK_SOFT}"')}
+</g>
+<g class="f" {d(0.4)}>{''.join(chips)}</g>
+<g class="f" {d(0.45)}>
+  <text x="42" y="248" font-family="{MONO}" font-size="12" fill="{TECH}">&#8594; {escape(NOW["proof"])}</text>
+  <text x="{W - 42}" y="248" text-anchor="end" font-family="{MONO}" font-size="12" fill="{INK}">{NOW["url"]} &#8599;</text>
+</g>
+<path d="{road}" fill="none" stroke="{PAPER_DEEP}" stroke-width="18" stroke-linecap="round"/>
+{''.join(segs)}
+<g class="p" {d(1.5)}>
+  <circle cx="572" cy="222" r="7" fill="{INK}"/><circle cx="572" cy="222" r="3" fill="#ffffff"/>
+  <path d="M822 40 m0 -22 a10 10 0 0 1 10 10 c0 8 -10 16 -10 16 s-10 -8 -10 -16 a10 10 0 0 1 10 -10 z" fill="{INK}"/>
+  <circle cx="822" cy="28" r="3.5" fill="#ffffff"/>
+  <text x="836" y="64" font-family="{MONO}" font-size="11" fill="{MUTED}">home</text>
+  <text x="600" y="92" font-family="{MONO}" font-size="11" fill="{MUTED}">23 min = 8 songs</text>
+</g>
+"""
+    alt = (f'Now building: {NOW["name"]}. {NOW["tagline"]} {" ".join(NOW["blurb"])} '
+           f'Built with {", ".join(NOW["stack"])}. {NOW["proof"]}. Live preview at {NOW["url"]}.')
+    write("now-building.svg", svg(W, h, body, ["serif", "serif-i", "sans", "mono"], alt))
+
+
+
 # ---- 4b · toolbox -------------------------------------------------------------
 TOOLBOX = [
     ("LANGUAGES", INK, ["Python", "C", "TypeScript", "JavaScript", "SQL", "Bash"]),
@@ -540,6 +604,7 @@ if __name__ == "__main__":
     tile("systems", "SYSTEMS", LEARN, INK, "3", "C projects",
          "Kernel-module scheduler, FUSE filesystem, and a Linux character device.", 0.3, 2)
     activity(data)
+    now_building()
     toolbox()
     for slug, text, italic, projects in PROJECT_GROUPS:
         for theme in ("dark", "light"):
